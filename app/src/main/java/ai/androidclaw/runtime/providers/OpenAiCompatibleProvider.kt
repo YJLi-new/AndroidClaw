@@ -1,7 +1,7 @@
 package ai.androidclaw.runtime.providers
 
 import ai.androidclaw.data.ProviderSecretStore
-import ai.androidclaw.data.ProviderSettingsSnapshot
+import ai.androidclaw.data.ProviderEndpointSettings
 import ai.androidclaw.data.ProviderType
 import ai.androidclaw.data.SettingsDataStore
 import java.io.IOException
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -33,12 +32,13 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 class OpenAiCompatibleProvider(
+    private val providerType: ProviderType,
     private val settingsDataStore: SettingsDataStore,
     private val providerSecretStore: ProviderSecretStore,
     private val baseHttpClient: OkHttpClient,
     private val json: Json,
 ) : ModelProvider {
-    override val id: String = ProviderType.OpenAiCompatible.providerId
+    override val id: String = providerType.providerId
     override val capabilities: ProviderCapabilities = ProviderCapabilities(
         supportsStreamingText = true,
         supportsStreamingToolCalls = true,
@@ -47,7 +47,7 @@ class OpenAiCompatibleProvider(
     override suspend fun generate(request: ModelRequest): ModelResponse {
         val config = resolveConfig()
         val payload = OpenAiChatCompletionsRequest(
-            model = config.settings.openAiModelId,
+            model = config.endpointSettings.modelId,
             messages = buildMessages(request),
             tools = buildTools(request),
         )
@@ -67,9 +67,9 @@ class OpenAiCompatibleProvider(
                 return parseBatchResponse(rawBody)
             }
         } catch (error: SocketTimeoutException) {
-            throw timeoutFailure(config.settings, error)
+            throw timeoutFailure(config.endpointSettings, error)
         } catch (error: InterruptedIOException) {
-            throw timeoutFailure(config.settings, error)
+            throw timeoutFailure(config.endpointSettings, error)
         } catch (error: IOException) {
             throw ModelProviderException(
                 kind = ModelProviderFailureKind.Network,
@@ -88,7 +88,7 @@ class OpenAiCompatibleProvider(
             return@channelFlow
         }
         val payload = OpenAiChatCompletionsRequest(
-            model = config.settings.openAiModelId,
+            model = config.endpointSettings.modelId,
             messages = buildMessages(request),
             tools = buildTools(request),
             stream = true,
@@ -190,7 +190,7 @@ class OpenAiCompatibleProvider(
                     return@launch
                 }
                 if (completed.compareAndSet(false, true)) {
-                    close(mapStreamingFailure(config.settings, null, "", error))
+                    close(mapStreamingFailure(config.endpointSettings, null, "", error))
                 }
             }
         }
@@ -205,11 +205,12 @@ class OpenAiCompatibleProvider(
 
     private suspend fun resolveConfig(): ResolvedRequestConfig {
         val settings = settingsDataStore.settings.first()
-        val apiKey = providerSecretStore.readApiKey(ProviderType.OpenAiCompatible)
+        val endpointSettings = settings.endpointSettings(providerType)
+        val apiKey = providerSecretStore.readApiKey(providerType)
 
-        validateSettings(settings, apiKey)
+        validateSettings(endpointSettings, apiKey)
 
-        val url = settings.openAiBaseUrl.toHttpUrlOrNull()
+        val url = endpointSettings.baseUrl.toHttpUrlOrNull()
             ?.newBuilder()
             ?.addPathSegment("chat")
             ?.addPathSegment("completions")
@@ -217,29 +218,29 @@ class OpenAiCompatibleProvider(
             ?: throw ModelProviderException(
                 kind = ModelProviderFailureKind.Configuration,
                 userMessage = "Provider base URL is invalid.",
-                details = "Configured base URL: ${settings.openAiBaseUrl}",
+                details = "Configured base URL: ${endpointSettings.baseUrl}",
             )
         return ResolvedRequestConfig(
-            settings = settings,
+            endpointSettings = endpointSettings,
             apiKey = apiKey.orEmpty(),
             url = url,
             httpClient = baseHttpClient.newBuilder()
-                .callTimeout(settings.openAiTimeoutSeconds.toLong(), TimeUnit.SECONDS)
-                .connectTimeout(settings.openAiTimeoutSeconds.toLong(), TimeUnit.SECONDS)
-                .readTimeout(settings.openAiTimeoutSeconds.toLong(), TimeUnit.SECONDS)
-                .writeTimeout(settings.openAiTimeoutSeconds.toLong(), TimeUnit.SECONDS)
+                .callTimeout(endpointSettings.timeoutSeconds.toLong(), TimeUnit.SECONDS)
+                .connectTimeout(endpointSettings.timeoutSeconds.toLong(), TimeUnit.SECONDS)
+                .readTimeout(endpointSettings.timeoutSeconds.toLong(), TimeUnit.SECONDS)
+                .writeTimeout(endpointSettings.timeoutSeconds.toLong(), TimeUnit.SECONDS)
                 .build(),
         )
     }
 
-    private fun validateSettings(settings: ProviderSettingsSnapshot, apiKey: String?) {
-        if (settings.openAiBaseUrl.isBlank()) {
+    private fun validateSettings(settings: ProviderEndpointSettings, apiKey: String?) {
+        if (settings.baseUrl.isBlank()) {
             throw ModelProviderException(
                 kind = ModelProviderFailureKind.Configuration,
                 userMessage = "Provider base URL is required.",
             )
         }
-        if (settings.openAiModelId.isBlank()) {
+        if (settings.modelId.isBlank()) {
             throw ModelProviderException(
                 kind = ModelProviderFailureKind.Configuration,
                 userMessage = "Provider model ID is required.",
@@ -418,7 +419,7 @@ class OpenAiCompatibleProvider(
     }
 
     private fun mapStreamingFailure(
-        settings: ProviderSettingsSnapshot,
+        settings: ProviderEndpointSettings,
         response: Response?,
         rawBody: String,
         throwable: Throwable?,
@@ -449,13 +450,13 @@ class OpenAiCompatibleProvider(
     }
 
     private fun timeoutFailure(
-        settings: ProviderSettingsSnapshot,
+        settings: ProviderEndpointSettings,
         error: Throwable,
     ): ModelProviderException {
         return ModelProviderException(
             kind = ModelProviderFailureKind.Timeout,
             userMessage = "Provider request timed out.",
-            details = "Timed out after ${settings.openAiTimeoutSeconds} seconds.",
+            details = "Timed out after ${settings.timeoutSeconds} seconds.",
             cause = error,
         )
     }
@@ -481,7 +482,7 @@ class OpenAiCompatibleProvider(
     }
 
     private data class ResolvedRequestConfig(
-        val settings: ProviderSettingsSnapshot,
+        val endpointSettings: ProviderEndpointSettings,
         val apiKey: String,
         val url: HttpUrl,
         val httpClient: OkHttpClient,
