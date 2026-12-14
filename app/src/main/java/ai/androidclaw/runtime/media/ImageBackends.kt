@@ -40,7 +40,7 @@ enum class MediaBackendMode {
 }
 
 /**
- * The media rule (PLANv13 M3/M5): debug builds on FakeProvider use the fake image backend;
+ * The media rule: debug builds on FakeProvider use the fake image backend;
  * otherwise the tools need a saved OpenAI API key, whatever chat provider is active.
  */
 fun resolveMediaBackendMode(

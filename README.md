@@ -390,11 +390,7 @@ capture, hands-free or continuous voice, voice wake word, or cloud sync.
 
 ## Development notes
 
-- Project rules for coding agents live in a local `AGENTS.md` (gitignored):
-  hard constraints, architecture taste and validation commands.
-- The latest `PLANv*.md` at the repo root is the active plan; older plans
-  stay as history. [`CHANGELOG.md`](CHANGELOG.md) lists what each release
-  changed.
+- [`CHANGELOG.md`](CHANGELOG.md) lists what each release changed.
 - `site/` is the website at [androidclaw.top](https://androidclaw.top/),
   deployed by GitHub Pages on every push to `main`. README screenshots and
   banners live in `site/assets/screens/` and `site/assets/readme/`.

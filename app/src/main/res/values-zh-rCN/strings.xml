@@ -572,7 +572,7 @@
     <string name="workspace_reset_done">%1$s 已恢复默认</string>
     <string name="workspace_error_load">无法读取工作区：%1$s</string>
     <string name="workspace_error_save">保存失败：%1$s</string>
-    <!-- PLANv13 search -->
+    <!-- Web search -->
     <string name="settings_section_web_search">联网搜索</string>
     <string name="settings_web_search_automatic">自动</string>
     <string name="settings_web_search_off">关闭</string>
@@ -593,7 +593,7 @@
     <string name="settings_web_search_test_failed">Brave Search 测试失败：%1$s</string>
     <string name="chat_web_searched">已联网搜索：%1$s</string>
     <string name="chat_web_sources">来源</string>
-    <!-- PLANv13 media -->
+    <!-- Photos in chat -->
     <string name="chat_action_attach_image">添加图片</string>
     <string name="chat_attach_unavailable">当前模型不接受图片。如果它支持视觉，请在服务商设置中打开“模型接受图片”，或切换到支持视觉的服务商。</string>
     <string name="chat_attach_limit">每条消息最多 %1$d 张图片。</string>
@@ -612,7 +612,7 @@
     <string name="chat_error_images_unsupported">模型拒绝了这张图片。请选择支持视觉的模型，或在服务商设置中关闭“模型接受图片”。</string>
     <string name="settings_field_accepts_images">模型接受图片</string>
     <string name="settings_field_accepts_images_hint">仅当该模型支持图片输入（视觉）时打开。</string>
-    <!-- PLANv13 gen -->
+    <!-- Image and video generation -->
     <string name="settings_section_image_video">图片与视频</string>
     <string name="settings_image_video_mode_openai">助手可以用你保存的 OpenAI API 密钥生成和编辑图片、生成视频，与当前聊天服务商无关。</string>
     <string name="settings_image_video_mode_fake">离线演示：图片生成会在本地绘制一张测试图（调试版 + 离线测试服务商）。视频需要 OpenAI API 密钥。</string>
@@ -628,7 +628,7 @@
     <string name="chat_video_no_player">此设备上没有能播放视频的应用。</string>
     <string name="video_notification_ready">视频已生成</string>
     <string name="video_notification_failed">视频生成失败</string>
-    <!-- PLANv13 int13: video job transcript messages -->
+    <!-- Video job transcript messages -->
     <string name="video_job_ready">视频已生成</string>
     <string name="video_job_ready_details">视频已生成（%1$s）</string>
     <string name="video_job_seconds">%1$s 秒</string>
@@ -640,7 +640,7 @@
     <string name="video_job_generation_failed">视频生成失败：%1$s。</string>
     <string name="video_job_no_reason">未说明原因</string>
     <string name="video_job_not_saved">视频任务 %1$s 无法保存：%2$s</string>
-    <!-- PLANv13 voice -->
+    <!-- Voice -->
     <string name="chat_action_voice_input">语音输入</string>
     <string name="chat_voice_unavailable">此设备没有可用的语音识别服务。</string>
     <string name="chat_action_read_aloud">朗读</string>
@@ -661,6 +661,6 @@
     <string name="diag_voice_tts">文字转语音</string>
     <string name="diag_voice_tts_language">TTS 支持 %1$s</string>
     <string name="diag_voice_checking">正在检查…</string>
-    <!-- PLANv14: scheduled task transcript messages -->
+    <!-- Scheduled task transcript messages -->
     <string name="task_isolated_completed">任务 %1$s 已在独立会话“%2$s”中完成。</string>
 </resources>
