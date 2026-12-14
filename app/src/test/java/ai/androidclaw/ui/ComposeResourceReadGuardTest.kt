@@ -10,8 +10,8 @@ import java.io.File
  * `LocalResources.current`, never from `LocalContext.current` (those reads are not invalidated on a
  * configuration change such as a language switch).
  *
- * CI's lint reports this, but on the WSL workstation the Compose lint detector does not fire (see
- * handoff/int.md), so this test keeps the local fast loop honest. Plain helper functions that take a
+ * CI's lint reports this, but on the WSL workstation the Compose lint detector does not fire,
+ * so this test keeps the local fast loop honest. Plain helper functions that take a
  * `Context` parameter are not composable and are not checked.
  */
 class ComposeResourceReadGuardTest {

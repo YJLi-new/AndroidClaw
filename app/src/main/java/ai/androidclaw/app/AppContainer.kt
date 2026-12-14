@@ -130,7 +130,7 @@ class AppContainer(
         )
     val taskNotifier = AndroidTaskNotifier(application)
 
-    // PLANv13 gen: image and video generation (OpenAI key; debug fake image backend).
+    // Image and video generation (OpenAI key; debug fake image backend).
     val mediaGenerationPolicy = MediaGenerationPolicy(settingsDataStore, providerSecretStore)
     val openAiMediaClient = OpenAiMediaClient(providerHttpClient)
     val generatedMediaStore = GeneratedMediaStore(attachmentRepository.store)

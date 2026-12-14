@@ -276,8 +276,7 @@ ANDROIDCLAW_JAVA_HOME=/path/to/jdk17 \
 
 ## 开发说明
 
-- 给编程智能体的项目规则写在本地的 `AGENTS.md` 中（不纳入版本库）：硬性约束、架构取向和验证命令。
-- 仓库根目录下编号最大的 `PLANv*.md` 是当前计划，较早的计划保留为历史。[`CHANGELOG.md`](CHANGELOG.md) 记录每个版本的改动。
+- [`CHANGELOG.md`](CHANGELOG.md) 记录每个版本的改动。
 - `site/` 是 [androidclaw.top](https://androidclaw.top/zh/) 网站，每次推送到 `main` 后由 GitHub Pages 部署。README 的截图和横幅图在 `site/assets/screens/` 与 `site/assets/readme/` 中。
 
 ## 许可证
