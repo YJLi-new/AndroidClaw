@@ -171,7 +171,7 @@ class OpenAiLiveTest {
             "200, function_call -> function_call_output -> text"
         }
 
-    /** PLANv13 M2: hosted `web_search` next to a function tool returns at least one url_citation. */
+    /** Hosted `web_search` next to a function tool returns at least one url_citation. */
     @Test
     fun hostedWebSearchReturnsCitationNonStream() =
         live("hosted_web_search", stream = false) {

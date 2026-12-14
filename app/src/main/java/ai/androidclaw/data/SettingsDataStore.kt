@@ -248,7 +248,7 @@ class SettingsDataStore(
 
     private fun acceptsImagesKey(providerType: ProviderType) = booleanPreferencesKey("provider_${providerType.storageValue}_accepts_images")
 
-    // PLANv13 gen: Settings → Image and video.
+    // Settings → Image and video.
     private val imageModelIdKey = stringPreferencesKey("media_image_model_id")
     private val videoModelIdKey = stringPreferencesKey("media_video_model_id")
 
@@ -272,7 +272,7 @@ class SettingsDataStore(
         context.settingsDataStore.edit { it[videoModelIdKey] = normalizeMediaModelId(modelId, VIDEO_GENERATION_DEFAULT_MODEL_ID) }
     }
 
-    // PLANv13 voice
+    // Voice
     private val voiceSendRightAwayKey = booleanPreferencesKey("voice_send_right_away")
     private val voiceRepliesKey = booleanPreferencesKey("voice_replies")
 

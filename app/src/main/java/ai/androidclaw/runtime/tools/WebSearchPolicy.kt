@@ -39,7 +39,7 @@ data class WebSearchResolution(
 }
 
 /**
- * The search rule (PLANv13 M2):
+ * The search rule:
  * 1. Search turned off in Settings → off.
  * 2. Brave key saved → typed `web_search` tool.
  * 3. Provider with hosted search → hosted. OpenAI (and OpenAI-compatible routed to
